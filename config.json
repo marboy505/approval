@@ -1,0 +1,23 @@
+{
+  "dev": {
+    "UserId": "root",
+    "Password": "",
+    "ConnectionString": "Server=localhost;Database=approval;Uid=root;Pwd=;Connection Timeout=60;Default Command Timeout=120;",
+    "JwtKey": "matrix_authority_secret_key_for_dev",
+    "ApiUrl": "http://localhost:8080/api"
+  },
+  "prod": {
+    "UserId": "gspe",
+    "Password": "gspe-intercon",
+    "ConnectionString": "Server=192.168.2.160;Database=approval;Uid=gspe;Pwd=gspe-intercon;Connection Timeout=60;Default Command Timeout=120;",
+    "JwtKey": "matrix_authority_production_secret_key",
+    "ApiUrl": "https://matrix-authority.company.com/api"
+  },
+  "server-lokal": {
+    "UserId": "gspe",
+    "Password": "gspe-intercon",
+    "ConnectionString": "Server=192.168.2.160;Database=approval;Uid=gspe;Pwd=gspe-intercon;Connection Timeout=60;Default Command Timeout=120;",
+    "JwtKey": "matrix_authority_local_secret_key",
+    "ApiUrl": "http://localhost:5100/api"
+  }
+}

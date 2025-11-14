@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: matrix_authority_mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: db_matrix
+      MYSQL_ROOT_PASSWORD: # Biarkan kosong untuk root tanpa password
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - matrix_authority_network
+
+  backend:
+    build:
+      context: ./backend/MatrixAuthority.API
+      dockerfile: Dockerfile
+    container_name: matrix_authority_backend
+    restart: always
+    ports:
+      - "5000:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=db;Database=db_matrix;User Id=gspe;Password=gspe-intercon;
+    depends_on:
+      - db
+    networks:
+      - matrix_authority_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: matrix_authority_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - matrix_authority_network
+
+volumes:
+  mysql_data:
+
+networks:
+  matrix_authority_network:
+    driver: bridge

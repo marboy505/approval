@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13
+    container_name: matrix_authority_db
+    restart: always
+    environment:
+      POSTGRES_DB: matrix_authority
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - matrix_authority_network
+
+  backend:
+    build:
+      context: ./backend/MatrixAuthority.API
+      dockerfile: Dockerfile
+    container_name: matrix_authority_backend
+    restart: always
+    ports:
+      - "5000:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=db;Database=matrix_authority;Username=postgres;Password=postgres;
+    depends_on:
+      - db
+    networks:
+      - matrix_authority_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: matrix_authority_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - matrix_authority_network
+
+volumes:
+  postgres_data:
+
+networks:
+  matrix_authority_network:
+    driver: bridge
