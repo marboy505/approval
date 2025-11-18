@@ -48,10 +48,66 @@ namespace MatrixAuthority.API.Services
 
         public async Task<IEnumerable<ApprovalRequest>> GetAllApprovalRequestsAsync()
         {
+            // For backward compatibility - returns all (admin only should use this)
             return await _context.ApprovalRequests
                 .Include(ar => ar.Application)
                 .Include(ar => ar.Requester)
                 .Include(ar => ar.Template)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<ApprovalRequest>> GetAllApprovalRequestsAsync(int userId)
+        {
+            // Get user to check if admin
+            var user = await _context.Users
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+            {
+                return new List<ApprovalRequest>();
+            }
+
+            // Check if user is administrator
+            bool isAdmin = user.Username.ToLower() == "admin" ||
+                           user.Id == 1 ||
+                           user.UserRoles.Any(ur => ur.Role != null &&
+                                                   (ur.Role.RoleCode == "SUPER_ADMIN" ||
+                                                    ur.Role.RoleCode == "SYS_ADMIN"));
+
+            // If admin, return all requests
+            if (isAdmin)
+            {
+                return await _context.ApprovalRequests
+                    .Include(ar => ar.Application)
+                    .Include(ar => ar.Requester)
+                    .Include(ar => ar.Template)
+                    .OrderByDescending(ar => ar.CreatedAt)
+                    .ToListAsync();
+            }
+
+            // For regular users, return only their own requests
+            return await _context.ApprovalRequests
+                .Include(ar => ar.Application)
+                .Include(ar => ar.Requester)
+                .Include(ar => ar.Template)
+                .Where(ar => ar.RequesterUserId == userId)
+                .OrderByDescending(ar => ar.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<ApprovalRequest>> GetMyRequestsAsync(int userId)
+        {
+            // Return only requests created by this user
+            return await _context.ApprovalRequests
+                .Include(ar => ar.Application)
+                .Include(ar => ar.Requester)
+                .Include(ar => ar.Template)
+                .Include(ar => ar.Steps)
+                    .ThenInclude(s => s.AssignedApprover)
+                .Where(ar => ar.RequesterUserId == userId)
+                .OrderByDescending(ar => ar.CreatedAt)
                 .ToListAsync();
         }
 

@@ -35,7 +35,29 @@ namespace MatrixAuthority.API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ApprovalRequest>>> GetAllApprovalRequests()
         {
-            var approvalRequests = await _approvalService.GetAllApprovalRequestsAsync();
+            // Get userId from JWT claims
+            var userIdClaim = User.FindFirst("UserId")?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized(new { error = "User not authenticated" });
+            }
+
+            // Use user-filtered version
+            var approvalRequests = await _approvalService.GetAllApprovalRequestsAsync(userId);
+            return Ok(approvalRequests);
+        }
+
+        [HttpGet("my-requests")]
+        public async Task<ActionResult<IEnumerable<ApprovalRequest>>> GetMyRequests()
+        {
+            // Get userId from JWT claims
+            var userIdClaim = User.FindFirst("UserId")?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                return Unauthorized(new { error = "User not authenticated" });
+            }
+
+            var approvalRequests = await _approvalService.GetMyRequestsAsync(userId);
             return Ok(approvalRequests);
         }
 

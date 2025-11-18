@@ -5,6 +5,8 @@ namespace MatrixAuthority.API.Services
         Task<Models.ApprovalRequest> CreateApprovalRequestAsync(Models.ApprovalRequest approvalRequest);
         Task<Models.ApprovalRequest?> GetApprovalRequestByIdAsync(int id);
         Task<IEnumerable<Models.ApprovalRequest>> GetAllApprovalRequestsAsync();
+        Task<IEnumerable<Models.ApprovalRequest>> GetAllApprovalRequestsAsync(int userId); // User-filtered version
+        Task<IEnumerable<Models.ApprovalRequest>> GetMyRequestsAsync(int userId); // User's own requests
         Task<Models.ApprovalStepInstance> ApproveStepAsync(int requestId, int stepId, int userId, string? comment = null);
         Task<Models.ApprovalStepInstance> RejectStepAsync(int requestId, int stepId, int userId, string? comment = null);
         Task<Models.ApprovalRequest> CancelRequestAsync(int id, int userId);

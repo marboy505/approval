@@ -1,48 +1,91 @@
--- Script inisialisasi data awal Matrix Authority
+-- =============================================
+-- Matrix Authority BPM - Basic Seed Data
+-- =============================================
+-- Purpose: Populate basic users and applications
+-- Date: 2025-11-18
+-- =============================================
 
-USE db_matrix;
+USE db_matrix_authority;
 
--- Tambahkan user admin
-INSERT INTO Users (Username, Email, PasswordHash, FullName, Position, Department, IsActive, CreatedAt, UpdatedAt) 
-VALUES 
-('admin', 'admin@company.com', '$2a$11$3ihX3pRI9ma52IgQFY4gE.9gkq9nB1F4pQnO2L9Y5Z1X5Z1X5Z1X5', 'System Administrator', 'Administrator', 'IT', TRUE, NOW(), NOW()),
-('gspe_user', 'user@company.com', '$2a$11$3ihX3pRI9ma52IgQFY4gE.9gkq9nB1F4pQnO2L9Y5Z1X5Z1X5Z1X5', 'GSPE User', 'User', 'IT', TRUE, NOW(), NOW());
+-- =============================================
+-- USERS
+-- =============================================
+-- Password for all users: admin123
+-- BCrypt hash: $2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2
 
--- Tambahkan beberapa aplikasi default
-INSERT INTO Applications (Name, Description, WebhookUrl, IsActive, CreatedAt) 
-VALUES 
-('CRM System', 'Customer Relationship Management System', 'http://crm.company.com/webhook', TRUE, NOW()),
-('Finance System', 'Financial Management System', 'http://finance.company.com/webhook', TRUE, NOW()),
-('Manufacturing System', 'Production and Manufacturing Management', 'http://mfg.company.com/webhook', TRUE, NOW());
+INSERT INTO Users (Username, Email, PasswordHash, FullName, Position, Department, IsActive, CreatedAt, UpdatedAt)
+VALUES
+  -- Admin Users
+  ('admin', 'admin@matrix-authority.com', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'System Administrator', 'System Administrator', 'IT', 1, NOW(), NOW()),
 
--- Tambahkan beberapa template approval
-INSERT INTO ApprovalTemplates (Name, Description, IsActive, CreatedById, CreatedAt, UpdatedAt) 
-VALUES 
-('Invoice Date Change Approval', 'Template for approving invoice date changes', TRUE, 1, NOW(), NOW()),
-('Margin Change Approval', 'Template for approving margin changes in quotations', TRUE, 1, NOW(), NOW()),
-('Purchase Request Approval', 'Template for approving purchase requests', TRUE, 1, NOW(), NOW());
+  -- Finance Users
+  ('dewi.finance', 'dewi@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Bu Dewi', 'Finance Manager', 'Finance', 1, NOW(), NOW()),
+  ('melvin.finance', 'melvin@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Bu Melvin', 'Finance Director', 'Finance', 1, NOW(), NOW()),
+  ('selly.finance', 'selly@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Bu Selly', 'Accountant', 'Finance', 1, NOW(), NOW()),
 
--- Tambahkan step untuk Invoice Date Change Approval
-INSERT INTO ApprovalTemplateSteps (TemplateId, StepNumber, ApproverRole, ApproverUserId, Required, IsParallel, CreatedAt) 
-VALUES 
-(1, 1, 'finance_manager', NULL, TRUE, FALSE, NOW()),
-(1, 2, 'director', NULL, TRUE, FALSE, NOW());
+  -- Sales Users
+  ('john.sales', 'john@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'John Doe', 'Sales Manager', 'Sales', 1, NOW(), NOW()),
+  ('jane.sales', 'jane@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Jane Smith', 'Sales Representative', 'Sales', 1, NOW(), NOW()),
 
--- Tambahkan step untuk Margin Change Approval
-INSERT INTO ApprovalTemplateSteps (TemplateId, StepNumber, ApproverRole, ApproverUserId, Required, IsParallel, CreatedAt) 
-VALUES 
-(2, 1, 'sales_manager', NULL, TRUE, FALSE, NOW()),
-(2, 2, 'finance_manager', NULL, TRUE, FALSE, NOW());
+  -- Purchasing Users
+  ('mike.purchasing', 'mike@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Mike Johnson', 'Purchasing Manager', 'Purchasing', 1, NOW(), NOW()),
 
--- Tambahkan step untuk Purchase Request Approval
-INSERT INTO ApprovalTemplateSteps (TemplateId, StepNumber, ApproverRole, ApproverUserId, Required, IsParallel, CreatedAt) 
-VALUES 
-(3, 1, 'department_head', NULL, TRUE, FALSE, NOW()),
-(3, 2, 'finance_manager', NULL, TRUE, FALSE, NOW()),
-(3, 3, 'director', NULL, FALSE, FALSE, NOW());  -- Step ini opsional
+  -- Engineering Users
+  ('david.engineer', 'david@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'David Lee', 'Engineering Manager', 'Engineering', 1, NOW(), NOW()),
 
--- Tambahkan beberapa contoh approval request
-INSERT INTO ApprovalRequests (ApplicationId, RequestId, Title, Description, TemplateId, RequesterUserId, Status, CurrentStep, TotalSteps, CreatedAt, UpdatedAt) 
-VALUES 
-(1, 'REQ-001', 'Invoice Date Change Request', 'Request to change invoice date from 2023-01-15 to 2023-01-20', 1, 2, 'pending', 1, 2, NOW(), NOW()),
-(2, 'REQ-002', 'Margin Change Request', 'Request to adjust margin in quotation #QP-2023-001', 2, 2, 'approved', 2, 2, NOW(), NOW());
+  -- Warehouse Users
+  ('sarah.warehouse', 'sarah@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Sarah Chen', 'Warehouse Manager', 'Warehouse', 1, NOW(), NOW()),
+
+  -- Marketing Users
+  ('lisa.marketing', 'lisa@iotech.my.id', '$2a$11$N9qo8uLOickgx2ZMRZoMye.IKy8l3qLQ7pVmkBCQG1XnGnBHnO7O2', 'Lisa Wong', 'Marketing Manager', 'Marketing', 1, NOW(), NOW());
+
+-- =============================================
+-- APPLICATIONS
+-- =============================================
+
+INSERT INTO Applications (ApplicationName, ApiKey, WebhookUrl, IsActive, CreatedAt, UpdatedAt)
+VALUES
+  -- Finance Application
+  ('Finance System',
+   'fin_sk_a1b2c3d4e5f6g7h8i9j0',
+   'http://localhost:3001/api/webhook/approval-callback',
+   1, NOW(), NOW()),
+
+  -- CRM Application
+  ('CRM System',
+   'crm_sk_k1l2m3n4o5p6q7r8s9t0',
+   'http://localhost:3002/api/webhook/approval-callback',
+   1, NOW(), NOW()),
+
+  -- PPC Lite Application
+  ('PPC Lite',
+   'ppc_sk_u1v2w3x4y5z6a7b8c9d0',
+   'https://lite.iotech.my.id/api/webhook/approval-callback',
+   1, NOW(), NOW()),
+
+  -- Engineer Application
+  ('Engineer App',
+   'eng_sk_e1f2g3h4i5j6k7l8m9n0',
+   'https://eng-app.iotech.my.id/api/webhook/approval-callback',
+   1, NOW(), NOW()),
+
+  -- Warehouse Application
+  ('Warehouse System',
+   'whs_sk_o1p2q3r4s5t6u7v8w9x0',
+   'http://localhost:3005/api/webhook/approval-callback',
+   1, NOW(), NOW()),
+
+  -- Social Media Application
+  ('Social Media Manager',
+   'soc_sk_y1z2a3b4c5d6e7f8g9h0',
+   'http://localhost:3006/api/webhook/approval-callback',
+   1, NOW(), NOW());
+
+-- Display results
+SELECT 'Users seeded successfully!' AS Status;
+SELECT COUNT(*) AS TotalUsers FROM Users;
+SELECT Id, Username, FullName, Position, Department FROM Users;
+
+SELECT 'Applications seeded successfully!' AS Status;
+SELECT COUNT(*) AS TotalApplications FROM Applications;
+SELECT Id, ApplicationName, ApiKey, IsActive FROM Applications;

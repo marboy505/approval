@@ -23,6 +23,7 @@ namespace MatrixAuthority.API.Services
         /// 1. Direct assignment (ApproverUserId = userId)
         /// 2. Role assignment (user punya role yang diminta)
         /// 3. Group assignment (user adalah member dari group)
+        /// SPECIAL: Administrator (userId = 1 atau username = 'admin') bisa lihat SEMUA tasks
         /// </summary>
         public async Task<List<ApprovalStepInstance>> GetMyTasksAsync(int userId)
         {
@@ -39,6 +40,30 @@ namespace MatrixAuthority.API.Services
                 return new List<ApprovalStepInstance>();
             }
 
+            // Check if user is administrator
+            bool isAdmin = user.Username.ToLower() == "admin" ||
+                           user.Id == 1 ||
+                           user.UserRoles.Any(ur => ur.Role != null &&
+                                                   (ur.Role.RoleCode == "SUPER_ADMIN" ||
+                                                    ur.Role.RoleCode == "SYS_ADMIN"));
+
+            // If admin, return ALL pending tasks with full details
+            if (isAdmin)
+            {
+                var allTasks = await _context.ApprovalStepInstances
+                    .Include(s => s.Request)
+                        .ThenInclude(r => r.Application)
+                    .Include(s => s.Request)
+                        .ThenInclude(r => r.Requester)
+                    .Include(s => s.AssignedApprover)
+                    .Where(s => s.Status == "pending")
+                    .OrderBy(s => s.CreatedAt)
+                    .ToListAsync();
+
+                return allTasks.Where(t => t.Request != null).ToList();
+            }
+
+            // For regular users, filter by assignment
             var roleCodes = user.UserRoles
                 .Where(ur => ur.Role != null && ur.Role.IsActive)
                 .Select(ur => ur.Role.RoleCode)

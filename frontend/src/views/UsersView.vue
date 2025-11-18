@@ -28,19 +28,19 @@
           >
             <template v-slot:[`item.isActive`]="{ item }">
               <v-chip
-                :color="item.raw.isActive ? 'green' : 'red'"
+                :color="item?.isActive || item?.raw?.isActive ? 'green' : 'red'"
                 dark
               >
-                {{ item.raw.isActive ? 'Active' : 'Inactive' }}
+                {{ item?.isActive || item?.raw?.isActive ? 'Active' : 'Inactive' }}
               </v-chip>
             </template>
 
             <template v-slot:[`item.createdAt`]="{ item }">
-              {{ formatDate(item.raw.createdAt) }}
+              {{ formatDate(item?.createdAt || item?.raw?.createdAt) }}
             </template>
 
             <template v-slot:[`item.updatedAt`]="{ item }">
-              {{ formatDate(item.raw.updatedAt) }}
+              {{ formatDate(item?.updatedAt || item?.raw?.updatedAt) }}
             </template>
 
             <template v-slot:[`item.actions`]="{ item }">
@@ -48,22 +48,22 @@
                 color="primary"
                 size="small"
                 class="mr-2"
-                @click="editUser(item.raw)"
+                @click="editUser(item?.raw || item)"
               >
                 Edit
               </v-btn>
               <v-btn
-                :color="item.raw.isActive ? 'warning' : 'info'"
+                :color="(item?.isActive || item?.raw?.isActive) ? 'warning' : 'info'"
                 size="small"
                 class="mr-2"
-                @click="toggleUserStatus(item.raw)"
+                @click="toggleUserStatus(item?.raw || item)"
               >
-                {{ item.raw.isActive ? 'Deactivate' : 'Activate' }}
+                {{ (item?.isActive || item?.raw?.isActive) ? 'Deactivate' : 'Activate' }}
               </v-btn>
               <v-btn
                 color="error"
                 size="small"
-                @click="deleteUser(item.raw)"
+                @click="deleteUser(item?.raw || item)"
               >
                 Delete
               </v-btn>
